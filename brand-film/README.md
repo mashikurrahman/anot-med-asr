@@ -2,6 +2,42 @@
 
 80 seconds, 16:9, 24 fps. A stethoscope is buried under paperwork. Then the paperwork learns to listen.
 
+## Files
+
+- `anot-health-brand-film_1080p.mp4`: for LinkedIn, the website and presentations
+- `anot-health-brand-film_4K.mp4`: for YouTube
+- `anot-health-brand-film.en.srt`: English subtitles
+- `anot-health-brand-film-thumbnail.jpg`: 1280x720 thumbnail
+
+The videos are H.264, 24 fps, AAC 48 kHz, -14 LUFS, stored with Git LFS.
+
+## Text for YouTube
+
+**Title:** Medicine starts with listening. | Anot Health
+
+**Description:**
+
+```
+Medicine starts with listening. Then came the paperwork.
+What if the paperwork could listen?
+
+Meet Anot Health. Just talk, and it drafts a structured note. You review. You sign.
+And behind you, a team for scribing, coding, and billing.
+
+We handle the data. You handle the care.
+Book a demo: https://anot.health
+
+0:00 Medicine starts with listening
+0:19 What if the paperwork could listen?
+0:32 Meet Anot Health
+0:50 You review. You sign.
+1:05 We handle the data. You handle the care.
+
+The patient, the doctor and the visit in this film are fictional.
+```
+
+## Scenes
+
 | Time | Scene |
 |---|---|
 | 0:00 | A heartbeat travels through a stethoscope. "Medicine starts with listening." |

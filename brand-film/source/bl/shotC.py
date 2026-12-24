@@ -78,7 +78,7 @@ def buildC(w, h, spp):
         if COV[i]: uv[i] = np.stack([gu.ravel() + .5, gv.ravel() + .5], 1); mats.append(img_mat(f'../tex/cov/{SC_[i]}_00.jpg', f'cov{SC_[i]}')); M.cv.append((STT[i], SC_[i], mats[-1][1])); mats[-1] = mats[-1][0]; mi[i * len(f0):(i + 1) * len(f0)] = len(mats) - 1
         else: c = i % 8; uv[i, :, 0] = ((c % 4) + .004 + .992 * (gu.ravel() + .5)) / 4; uv[i, :, 1] = 1 - ((c // 4) + .004 + .992 * (.5 - gv.ravel())) / 3
     M.o = [(Dyn('stacks', np.zeros((NS * nv, 3)), F, uv=uv.reshape(-1, 2), mats=mats, mat_idx=mi), stacks)]
-    lm = mat('logo', tuple(np.array(lin(BLUE)[:3]) * .60 + 1e-9), rough=.45, spec=.25); bb = next(q for q in lm.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); bb.inputs['Emission Color'].default_value = lin(BLUE); bb.inputs['Emission Strength'].default_value = .40
+    lm = mat('logo', tuple(np.array(lin(BLUE)[:3]) * .60 + 1e-9), rough=.45, spec=.25); bb = next(q for q in lm.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); bb.inputs['Base Color'].default_value = (*(np.array(lin(BLUE)[:3]) * .15), 1); bb.inputs['Specular IOR Level'].default_value = 0; bb.inputs['Emission Color'].default_value = lin(BLUE); bb.inputs['Emission Strength'].default_value = .86   # exact brand blue
     for r in json.load(open('../tex/logo.json')):
         b0, b1, b2, b3 = r['b']
         if b1 > 340: continue
@@ -88,7 +88,9 @@ def buildC(w, h, spp):
         elif b0 == 762: fn = grow(V, V[:, 1].max() if b1 > 100 else V[:, 1].min(), 74.61)
         else: fn = drop(V, 75.0)
         M.o.append((d, fn))
-    V, Fc = slab(1.75, .46, .23, .10, 16); cm = mat('cta', BLUE, rough=.35, spec=.3); b = next(q for q in cm.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); im = cm.node_tree.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.abspath('../tex/cta.png')); cm.node_tree.links.new(im.outputs[0], b.inputs['Base Color']); M.o.append((Dyn('cta', V, Fc, cm, np.stack([V[:, 0] / 1.75 * .98 + .5, V[:, 1] / .46 * .98 + .5], 1), smooth=False), ctaB(V)))
+    V, Fc = slab(1.75, .46, .23, .10, 16); cm = mat('cta', BLUE, rough=.35, spec=.3); b = next(q for q in cm.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); im = cm.node_tree.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.abspath('../tex/cta.png')); cm.node_tree.links.new(im.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .86; dk = cm.node_tree.nodes.new('ShaderNodeHueSaturation'); dk.inputs['Value'].default_value = .15; cm.node_tree.links.new(im.outputs[0], dk.inputs['Color']); cm.node_tree.links.new(dk.outputs[0], b.inputs['Base Color']); b.inputs['Specular IOR Level'].default_value = 0; M.o.append((Dyn('cta', V, Fc, cm, np.stack([V[:, 0] / 1.75 * .98 + .5, V[:, 1] / .46 * .98 + .5], 1), smooth=False), ctaB(V)))
+    for ob in bpy.data.objects:   # no coloured glow on the floor around logo and button
+        if ob.type == 'MESH' and any(m and m.name.split('.')[0] in ('logo', 'cta') for m in ob.data.materials): ob.visible_diffuse = False; ob.visible_glossy = False
     M.cam = camera(50, 8.); M.cam.rotation_mode = 'QUATERNION'; return sc
 CAMC = [(59.9, (.5, -3.3, 9.0), (0, .12, .2), 1, 50, 11, (0, 0, .2)), (61.9, (-.25, -3.0, 9.1), (0, .12, .2), 1, 50, 11, (0, 0, .2)), (64.6, (-.6, -2.6, 9.4), (0, .1, .2), 1, 50, 11, (0, 0, .2)), (65.9, (.10, -.3, 9.55), (.10, -.02, 0), 1, 50, 14, (0, 0, 0)), (68.5, (.10, 0, 9.4), (.10, 0, 0), 1, 50, 14, (0, 0, 0)), (71.9, (.10, 0, 9.2), (.10, 0, 0), 1, 50, 14, (0, 0, 0)), (73.6, (0, .3, 7.6), (0, .5, 0), 1, 50, 14, (0, 0, 0)), (74.36, (0, .2, 7.7), (0, .5, 0), 1, 50, 14, (0, 0, 0)), (75.5, (0, -.25, 11.2), (0, -.02, 0), 1, 50, 14, (0, 0, 0)), (77, (0, 0, 11.4), (0, 0, 0), 1, 50, 14, (0, 0, 0)), (80.2, (0, 0, 11.1), (0, 0, 0), 1, 50, 14, (0, 0, 0))]
 A.CI = PchipInterpolator([c[0] for c in CAMC], np.array([[*c[1], *c[2], c[3], c[4], math.log(c[5]), *c[6]] for c in CAMC]))
