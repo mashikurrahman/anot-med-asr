@@ -29,9 +29,9 @@ class Steth:
         st = np.stack([C + (0, q, .1) for q in np.linspace(.2, .56, 40)]); rr = np.interp(np.linspace(0, 1, 40), [0, .42, .44, .62, .66, .7, 1], [.04, .04, .066, .066, .055, .046, .046]); s.stem0 = sweep(st, rr, s.K) - C
         s.stem = Dyn('stem', s.stem0 + C, grid_faces(40, s.K, True), s.chr)
         # collar where rubber meets steel
-        body = [(0, .004), (.35, .004), (.375, .01), (.389, .022), (.395, .04), (.395, .07), (.39, .086), (.378, .098), (.36, .104), (.347, .107), (.342, .112), (.338, .128), (.332, .146), (.32, .168), (.306, .184), (.294, .192), (.286, .194), (.281, .192), (.277, .186), (.275, .178)]
+        body = [(0, .004), (.35, .004), (.375, .01), (.389, .022), (.395, .038), (.395, .044), (.388, .047), (.388, .050), (.395, .053), (.395, .059), (.388, .062), (.388, .065), (.395, .068), (.395, .074), (.39, .087), (.378, .098), (.36, .104), (.347, .107), (.342, .112), (.338, .128), (.332, .146), (.32, .168), (.306, .184), (.294, .192), (.286, .194), (.281, .192), (.277, .186), (.275, .178)]
         V, F = lathe(body, 144); s.body0 = V; s.chest = Dyn('chest', V + C, F, s.chr)
-        V, F = lathe([(.279, .180), (.27, .183)] + [(q, .185) for q in (.24, .2, .16, .12, .08, .04, .015)], 144); F = list(F) + [list(range(len(V) - 144, len(V)))]; s.dia0 = V; s.dia = Dyn('dia', V + C, F, s.wht)
+        V, F = lathe([(.279, .180), (.27, .183)] + [(q, .185) for q in (.24, .2, .16, .12, .08, .04, .015)], 144); F = list(F) + [list(range(len(V) - 144, len(V)))]; s.dia0 = V; s.dia = Dyn('dia', V + C, F, s.wht, V[:, :2] / .56 + .5); nt = s.wht.node_tree; im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(os.path.abspath('../tex/dia.png')); im.interpolation = 'Cubic'; nt.links.new(im.outputs[0], next(q for q in nt.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Base Color'])
         a = np.linspace(0, 2 * np.pi, 16, endpoint=False); V, F = lathe([(.352 + .014 * math.cos(q), .115 + .014 * math.sin(q)) for q in np.r_[a, a[:1]]], 144); s.ring0 = V; s.ring = Dyn('ring', V + C, F, rub)
     def th(s):
         if not hasattr(s, '_th'):
