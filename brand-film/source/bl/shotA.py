@@ -69,6 +69,7 @@ for i in range(N - 1):
     if VB[i, 2] * 1.2 > 1.5: want = max(r0, ell + rng.uniform(0, 1.5))
     else: want = max(r0, rng.uniform(.8, 3.6))
     VB[i, :2] = (e / r0 * want - POS[i, :2]) / 1.2
+if os.path.exists('burst.json'): import json; _b = json.load(open('burst.json')); VB, OM = np.array(_b['VB']), np.array(_b['OM'])   # made by relax.py: no sheet cuts through another
 TC = rng.uniform(29.6, 30.6, N); TD = rng.uniform(1.3, 1.65, N)
 def slow(t):   # burst clock: explosive start, long slow motion
     q = max(0., t - T_BURST); return 1.05 * (1 - math.exp(-q * 2.6)) + .085 * q
