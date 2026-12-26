@@ -1,0 +1,89 @@
+1
+00:00:01,700 --> 00:00:03,728
+Medicine starts with listening.
+
+2
+00:00:05,950 --> 00:00:07,480
+Then came the paperwork.
+
+3
+00:00:07,520 --> 00:00:08,535
+Notes.
+
+4
+00:00:08,770 --> 00:00:09,809
+Forms.
+
+5
+00:00:10,020 --> 00:00:11,179
+Follow-ups.
+
+6
+00:00:11,700 --> 00:00:13,659
+Until the listening got buried.
+
+7
+00:00:18,850 --> 00:00:20,802
+What if the paperwork could listen?
+
+8
+00:00:30,250 --> 00:00:31,791
+Meet Anot Health.
+
+9
+00:00:32,100 --> 00:00:33,460
+Just talk. It listens.
+
+10
+00:00:33,500 --> 00:00:36,210
+Patient: I get winded on the stairs. Two weeks now.
+
+11
+00:00:36,250 --> 00:00:38,910
+Doctor: Your blood pressure is 152 over 94.
+
+12
+00:00:38,950 --> 00:00:41,410
+Doctor: Let's increase the lisinopril to 20 milligrams.
+
+13
+00:00:41,450 --> 00:00:43,010
+Then it drafts a structured note.
+
+14
+00:00:43,050 --> 00:00:44,865
+Missed something? Add it.
+
+15
+00:00:45,080 --> 00:00:47,658
+Type a dot. Expand it instantly.
+
+16
+00:00:47,950 --> 00:00:49,372
+One for your team.
+
+17
+00:00:50,200 --> 00:00:51,789
+One for your patient.
+
+18
+00:00:52,800 --> 00:00:54,483
+You review. You sign.
+
+19
+00:00:57,850 --> 00:01:01,515
+And behind you, a team for
+scribing, coding, and billing.
+
+20
+00:01:03,750 --> 00:01:05,290
+We handle the data.
+
+21
+00:01:05,630 --> 00:01:07,113
+You handle the care.
+
+22
+00:01:12,550 --> 00:01:14,947
+Anot Health. Book a demo today.
+
