@@ -43,8 +43,9 @@ curl = rng.normal(0, 1, (N, 4))
 from scipy.ndimage import maximum_filter, gaussian_filter, map_coordinates
 GX, GY, GR = 5.2, 4.2, 40; _nx, _ny = int(2 * GX * GR), int(2 * GY * GR); _xx, _yy = np.meshgrid((np.arange(_nx) + .5) / GR - GX, (np.arange(_ny) + .5) / GR - GY, indexing='ij')
 Hm = heightfield(np.stack([_xx.ravel(), _yy.ravel()], 1)).reshape(_nx, _ny)
+HS = []                                                                   # the pile as it is before each sheet lands
 for i, (T, x, y, r, c) in enumerate(S_):
-    P = np.stack([LU, LV, np.zeros(nv)], 1) @ rot2(r).T + (x, y, 0); ij = np.stack([(P[:, 0] + GX) * GR - .5, (P[:, 1] + GY) * GR - .5])
+    HS.append(Hm.astype('f4')); P = np.stack([LU, LV, np.zeros(nv)], 1) @ rot2(r).T + (x, y, 0); ij = np.stack([(P[:, 0] + GX) * GR - .5, (P[:, 1] + GY) * GR - .5])
     lx, ly = (_xx - x) * math.cos(r) + (_yy - y) * math.sin(r), -(_xx - x) * math.sin(r) + (_yy - y) * math.cos(r); ins = (np.abs(lx) < SW / 2 + .05) & (np.abs(ly) < SH / 2 + .05)
     sm = gaussian_filter(maximum_filter(Hm, 11), 5)                       # paper bridges over what lies beneath it
     z = map_coordinates(sm, ij, order=1, mode='nearest') + (.026 if i < 10 else .004)
@@ -99,6 +100,8 @@ def sheets(t):
         axr = np.stack([-DIR[idx, 1], DIR[idx, 0], 0 * x], 1); L = rodr(L, axr, -(.62 * np.sin(np.minimum(x * 2.6, math.pi)) + .15 * np.sin(PH[idx] + x * 7) * x))
         side = np.stack([-DIR[idx, 1], DIR[idx, 0], 0 * x], 1) * (.45 * np.sin(PH[idx] + 5 * x) * x)[:, None]
         P[idx] = L + (ctr + DIR[idx] * (DIST[idx] * e)[:, None] + side + np.stack([0 * x, 0 * x, LIFT[idx] * x ** 1.25], 1))[:, None]
+    for i in idx[(idx > 2) & (idx != Q)]:                                  # a landing sheet touches down on its edge, it never dips into the pile
+        P[i, :, 2] += max(0., float((map_coordinates(HS[i], np.stack([(P[i, :, 0] + GX) * GR - .5, (P[i, :, 1] + GY) * GR - .5]), order=1, mode='constant', cval=-9) + .002 - P[i, :, 2]).max()))
     if t < T_BURST: P[Q, :, 2] += .16 * float(smooth((21.25 + .3 - t) / .3 + 1)) if TL[Q] - t < DUR[Q] else 0
     # little slide on landing
     ld = ~fly & (tau > -.7)
