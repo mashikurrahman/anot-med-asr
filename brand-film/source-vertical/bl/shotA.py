@@ -107,6 +107,7 @@ def sheets(t):
         s = slow(t); ctr = POS + np.stack([0 * Zc, 0 * Zc, Zc], 1); L = base - ctr[:, None]; bend = min(1, s * 2.2)
         L[..., 2] += bend * (.10 * np.sin(LU[None] / SW * 3.6 + PH[:, None] + s * 3.2) + .06 * np.sin(LV[None] / SH * 4 + 2 * PH[:, None] - s * 2))
         a = OM * s; cc = ctr + VB * s; cc[:, 2] += .15 * math.sin(s)
+        cc[32, 2] -= .34 * float(smooth((t - T_BURST) / .16) * (1 - smooth((t - 25.8) / .65)))   # this sheet drops faster at first, or it would cut through the one lying on it
         # question sheet: rises calmly and turns over to its blank side
         cc[Q] = (0, 0, mix(Zc[Q], 2.6, smooth((t - T_BURST) / 4))); qa = math.pi * smooth((t - 26.2) / 4.6)
         a = a.copy(); a[Q] = 0
