@@ -25,7 +25,7 @@ while t < 17.0:
         if last is not None and np.hypot(x - last[0], y - last[1]) < 1.6: continue
         c_ = int(rng.integers(0, 8)); c_ = next(q % 8 for q in (c_, c_ + 3, c_ + 5, c_ + 1, c_ + 6, c_ + 2, c_ + 4, c_ + 7) if q % 8 not in [z[4] for z in S_ if abs(z[0] - t) < 1.2 and math.hypot(z[1] - x, z[2] - y) < 3][-4:]); add(t, x, y, r, c_); last = (x, y); break
     t += np.interp(t, [10, 12.4, 14, 16, 17], [.3, .15, .085, .06, .06])
-add(16.55, -2.5, -.15, .1, 3); add(16.9, -.6, -.35, -.12, 2); add(17.2, -1.62, -.18, .035, 6)
+add(16.55, -2.5, -.15, .1, 3); add(16.9, -.72, -.47, -.12, 2); add(17.2, -1.62, -.18, .035, 6)
 S_.sort(key=lambda q: q[0]); S_.append((21.25, 0, .0, 0., 11)); N = len(S_); TL = np.array([s[0] for s in S_]); Q = N - 1
 print('sheets', N, flush=True)
 # ---------- resting poses ----------
@@ -50,7 +50,13 @@ for i, (T, x, y, r, c) in enumerate(S_):
     z = map_coordinates(sm, ij, order=1, mode='nearest') + (.026 if i < 10 else .004)
     cu = .05 * abs(curl[i, 1]) * (np.maximum(0, LU / SW * np.sign(curl[i, 2]) * 1.0 + LV / SH * np.sign(curl[i, 3]) * 1.0 - .35) ** 2) * 2.2
     if i == Q: cu = cu * 0
-    P[:, 2] = z + cu; base[i] = P
+    P[:, 2] = z + cu
+    for _ in range(6 if i >= 15 else 0):                                  # nothing underneath may poke through: lift the paper gently where it would
+        q_ = np.stack([np.clip((lx / SW + .5) * (NU - 1), 0, NU - 1), np.clip((ly / SH + .5) * (NV - 1), 0, NV - 1)]).reshape(2, -1)
+        need = np.where(ins, Hm + .008 - map_coordinates(P[:, 2].reshape(NU, NV), q_, order=1).reshape(_nx, _ny), 0).clip(0)
+        if need.max() < .001: break
+        P[:, 2] += need.max() if i == Q else map_coordinates(gaussian_filter(maximum_filter(need, 13), 3), ij, order=1, mode='nearest')
+    base[i] = P
     zi = np.clip(((lx / SW + .5) * (NU - 1)), 0, NU - 1), np.clip(((ly / SH + .5) * (NV - 1)), 0, NV - 1); top = map_coordinates(P[:, 2].reshape(NU, NV), np.stack([zi[0], zi[1]]).reshape(2, -1), order=1).reshape(_nx, _ny)
     Hm = np.where(ins, np.maximum(Hm, top), Hm)
 ROT = np.array([s[3] for s in S_]); POS = np.array([(s[1], s[2], 0) for s in S_]); Zc = base[:, nv // 2, 2]
@@ -101,6 +107,7 @@ def sheets(t):
         s = slow(t); ctr = POS + np.stack([0 * Zc, 0 * Zc, Zc], 1); L = base - ctr[:, None]; bend = min(1, s * 2.2)
         L[..., 2] += bend * (.10 * np.sin(LU[None] / SW * 3.6 + PH[:, None] + s * 3.2) + .06 * np.sin(LV[None] / SH * 4 + 2 * PH[:, None] - s * 2))
         a = OM * s; cc = ctr + VB * s; cc[:, 2] += .15 * math.sin(s)
+        w = float(smooth((t - T_BURST) / .10) * (1 - smooth((t - 25.9) / .6))); cc[42] += np.array([1.0, .1, .45]) * w   # this sheet leaves to the right in front of "Notes.", or it would cut through it
         # question sheet: rises calmly and turns over to its blank side
         cc[Q] = (0, 0, mix(Zc[Q], 2.6, smooth((t - T_BURST) / 4))); qa = math.pi * smooth((t - 26.2) / 4.6)
         a = a.copy(); a[Q] = 0
