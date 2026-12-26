@@ -1,6 +1,6 @@
 # Anot Health brand film: "Medicine starts with listening."
 
-80 seconds, 16:9, 24 fps. A stethoscope is buried under paperwork. Then the paperwork learns to listen.
+80 seconds in 16:9 and 77.5 seconds in 9:16, 24 fps. A stethoscope is buried under paperwork. Then the paperwork learns to listen.
 
 ## Files
 
@@ -8,6 +8,9 @@
 - `anot-health-brand-film_4K.mp4`: for YouTube
 - `anot-health-brand-film.en.srt`: English subtitles
 - `anot-health-brand-film-thumbnail.jpg`: 1280x720 thumbnail
+- `anot-health-brand-film_9x16.mp4`: 1080x1920, for YouTube Shorts, Reels and TikTok
+- `anot-health-brand-film_9x16.en.srt`: English subtitles for the vertical film
+- `anot-health-brand-film_9x16-cover.jpg`: 1080x1920 cover picture
 
 The videos are H.264, 24 fps, AAC 48 kHz, -14 LUFS, stored with Git LFS.
 
@@ -47,6 +50,18 @@ The patient, the doctor and the visit in this film are fictional.
 | 0:50 | One brief for the team, one summary for the patient. You review. You sign. |
 | 1:00 | The team behind you: scribing, coding, billing. |
 | 1:05 | "We handle the data. You handle the care." The tube becomes the heartbeat in the logo. |
+
+## The vertical film
+
+It is not a crop. Every scene is laid out and rendered again for a tall screen, with the same soundtrack.
+
+- It starts 2.5 seconds later in the soundtrack, so the title appears after 1.7 seconds.
+- Lines that are only spoken in the wide film are also on screen, so it works with the sound off.
+- Captions sit above the page, and the note text is larger.
+
+Its scenes are in `source-vertical/`. Copy `audio/`, `package.json` and the files in `tex/` from `source/` next to them first. The still pictures come from `forms.mjs`, `floor.mjs`, `dia.mjs`, `genC.mjs` and `gen.mjs sheets`. Then `tex.sh` draws the moving pages, `bl/final.sh` renders the frames and `master.sh` makes the video.
+
+## How it is made
 
 Everything is made from code in `source/`.
 
