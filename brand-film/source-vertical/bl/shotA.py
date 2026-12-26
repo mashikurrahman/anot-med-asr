@@ -50,7 +50,13 @@ for i, (T, x, y, r, c) in enumerate(S_):
     z = map_coordinates(sm, ij, order=1, mode='nearest') + (.026 if i < 10 else .004)
     cu = .05 * abs(curl[i, 1]) * (np.maximum(0, LU / SW * np.sign(curl[i, 2]) * 1.0 + LV / SH * np.sign(curl[i, 3]) * 1.0 - .35) ** 2) * 2.2
     if i == Q: cu = cu * 0
-    P[:, 2] = z + cu; base[i] = P
+    P[:, 2] = z + cu
+    for _ in range(6 if i >= 16 else 0):                                  # nothing underneath may poke through: lift the paper gently where it would
+        q_ = np.stack([np.clip((lx / SW + .5) * (NU - 1), 0, NU - 1), np.clip((ly / SH + .5) * (NV - 1), 0, NV - 1)]).reshape(2, -1)
+        need = np.where(ins, Hm + .008 - map_coordinates(P[:, 2].reshape(NU, NV), q_, order=1).reshape(_nx, _ny), 0).clip(0)
+        if need.max() < .001: break
+        P[:, 2] += need.max() if i == Q else map_coordinates(gaussian_filter(maximum_filter(need, 13), 3), ij, order=1, mode='nearest')
+    base[i] = P
     zi = np.clip(((lx / SW + .5) * (NU - 1)), 0, NU - 1), np.clip(((ly / SH + .5) * (NV - 1)), 0, NV - 1); top = map_coordinates(P[:, 2].reshape(NU, NV), np.stack([zi[0], zi[1]]).reshape(2, -1), order=1).reshape(_nx, _ny)
     Hm = np.where(ins, np.maximum(Hm, top), Hm)
 ROT = np.array([s[3] for s in S_]); POS = np.array([(s[1], s[2], 0) for s in S_]); Zc = base[:, nv // 2, 2]
