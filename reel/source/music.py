@@ -195,10 +195,21 @@ send = verb(hp(sR.b, 180), 1.9) * 1.5; ec = echo(hp(sL.b, 300), .75 * B)
 music = mu.b * duck(.62, .24); vox = hp(vo.b, 220) * duck(.3, .16); bass = ba.b * duck(.72, .17); mono = bass.mean(1, keepdims=True); bass = np.repeat(mono, 2, 1)
 drums = dr.b - .5 * hp(dr.b, 7000, 1); drums = np.tanh(drums * 1.05) / 1.05; space = (send + ec) * duck(.45, .24)
 VB = float(os.environ.get('VOX', 1)); mixd = drums * .92 + bass * .98 + music * 1.75 + vox * 1.15 * VB + fx.b * .78 + space * .9
+VO = os.environ.get('VOICE'); VS = float(os.environ.get('VS', 10)); VA = float(os.environ.get('VA', -1.5))
+if VO:  # voice version: the tune, chops and effects step back while she speaks; drums and bass barely move, so the beat keeps bouncing
+    vw = wavfile.read(VO)[1].astype(float); vw = np.vstack([vw, np.zeros((max(0, N - len(vw)), 2))])[:N]; vd = wavfile.read(VO.replace('.wav', '-dry.wav'))[1].astype(float).mean(1); vd = np.r_[vd, np.zeros(max(0, N - len(vd)))][:N]
+    q = np.sqrt(np.convolve(vd ** 2, np.ones(960) / 960, 'same')); q = np.clip(q / db(-26), 0, 1)[::48]; k = np.array([q[max(0, i - 60):i + 71].max() for i in range(len(q))]); k = sosfiltfilt(butter(1, 5 / 500, output='sos'), k); k = np.clip(np.interp(np.arange(N), np.arange(len(k)) * 48, k), 0, 1)[:, None]; dk = lambda d: db(-d * k)
+    mixd = drums * .92 * dk(2.2) + bass * .98 * dk(2) + music * 1.75 * dk(8) + vox * 1.15 * VB * dk(15) + fx.b * .78 * dk(7) + space * .9 * dk(10); mixd = mixd - .38 * k * bp(mixd, 900, 4300, 1)
 end = int((62.12) * B * SR); mixd = hp(mixd, 26)
 def glue(x, thr=-17, ratio=2.2):
     e = np.sqrt(np.maximum(1e-9, sosfiltfilt(butter(1, 9 / (SR / 2), output='sos'), (x ** 2).mean(1)))); l = 20 * np.log10(np.maximum(e, 1e-5)); return x * (10 ** (-np.maximum(0, l - thr) * (1 - 1 / ratio) / 20))[:, None]
-x = glue(mixd); SG = [(0, -3), (4, -4), (7.8, -1.5), (7.95, 0), (29.95, 0), (30.1, -4.5), (36, -4.5), (39.6, -2), (39.95, 0), (40, .8), (55.9, .8), (56, 0), (68, 0)]; x = x * db(np.interp(np.arange(len(x)) / SR / B, *zip(*SG)))[:, None]; D = int(round(BEATS * B * SR)); x = x[:D]; f = int(.35 * SR); x[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
+x = glue(mixd); SG = [(0, -3), (4, -4), (7.8, -1.5), (7.95, 0), (29.95, 0), (30.1, -4.5), (36, -4.5), (39.6, -2), (39.95, 0), (40, .8), (55.9, .8), (56, 0), (68, 0)]; x = x * db(np.interp(np.arange(len(x)) / SR / B, *zip(*SG)))[:, None]; D = int(round(BEATS * B * SR)); x = x[:D]; bed = x.copy()
+if VO:
+    import json; lev = lambda z: 20 * np.log10(np.sqrt((sosfiltfilt(butter(3, [400 / (SR / 2), 4500 / (SR / 2)], 'band', output='sos'), z, axis=0) ** 2).mean()) + 1e-9); I = json.load(open(VO.replace('.wav', '.json'))); gt, gv = [], []
+    for p in I:
+        i, j = int(p['start'] * SR), int(p['end'] * SR); w = np.clip(VS + (4 if 'Anot' in p['text'] else 0) - (lev(vd[i:j]) - lev(bed[i:j])), -4, 7); w = max(w, VA + (2.5 if 'Anot' in p['text'] else 0) - (20 * np.log10(np.sqrt((vd[i:j] ** 2).mean()) / np.sqrt((bed[i:j].mean(1) ** 2).mean())))); w = min(w, 8); gt += [p['start'], p['end']]; gv += [w, w]; print('%-32s voice %+.1f dB' % (p['text'], w))
+    vw = vw[:D] * db(np.interp(np.arange(D) / SR, gt, gv))[:, None]; x = x + vw
+f = int(.35 * SR); x[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
 def limit(x, ceil=db(-1.4), look=.004, rel=.07, M=16):
     n = len(x) // M * M; p = np.abs(resample_poly(x, 4, 1, axis=0)).max(1)[:n * 4].reshape(-1, 4 * M).max(1); g = np.minimum(1, ceil / np.maximum(p, 1e-9)); k = max(2, int(look * SR / M)); g = np.lib.stride_tricks.sliding_window_view(np.pad(g, (k, k), constant_values=1), 2 * k + 1).min(1); a = np.exp(-M / (rel * SR)); y = np.empty_like(g); s = 1.
     for q, v in enumerate(g): s = v if v < s else v + (s - v) * a; y[q] = s
@@ -208,6 +219,7 @@ def lufs(x):
 g = db(-14 - lufs(x))
 for _ in range(4): y = limit(np.tanh(x * g * .9) / .9 if False else x * g); g *= db(-14 - lufs(y))
 print('LUFS %.2f peak %.2f dB length %.3f s' % (lufs(y), 20 * np.log10(np.abs(resample_poly(y, 4, 1, axis=0)).max()), len(y) / SR))
-wavfile.write(H + '/dot.wav', SR, (np.clip(y, -1, 1) * (2 ** 31 - 1)).astype(np.int32))
+wavfile.write(H + ('/dot-voice.wav' if VO else '/dot.wav'), SR, (np.clip(y, -1, 1) * (2 ** 31 - 1)).astype(np.int32))
+if VO: np.savez(H + '/bed.npz', bed=bed.astype(np.float32), voice=vw.astype(np.float32))
 if len(sys.argv) > 1:
     for k, v in dict(drums=drums, bass=bass, music=music, vox=vox, fx=fx.b, space=space).items(): print(k, 'rms %.1f dB' % (20 * np.log10(np.sqrt((v[int(8 * B * SR):int(30 * B * SR)] ** 2).mean()) + 1e-9)), 'drop2 %.1f' % (20 * np.log10(np.sqrt((v[int(40 * B * SR):int(51 * B * SR)] ** 2).mean()) + 1e-9)))

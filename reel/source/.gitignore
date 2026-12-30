@@ -5,3 +5,8 @@ uhd/
 dot.wav
 *.mp4
 __pycache__/
+dot-voice.wav
+voice.wav
+voice-dry.wav
+voice.json
+vo/
