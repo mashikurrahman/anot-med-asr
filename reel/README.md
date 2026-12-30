@@ -43,7 +43,9 @@ From `source/`, with Node, Playwright, ffmpeg, and Python with numpy and scipy:
 ```
 npm install
 python music.py                    # writes dot.wav
-node render.js out 2 8 4           # 4K, eight sub-frames of motion blur, four workers
+node render.js uhd 2 8 4           # true 4K, eight sub-frames of motion blur, four workers
+bash master.sh                     # joins the parts, adds the sound, writes the 4K and 1080p files
+python check.py anot-health-the-dot-4k.mp4 3840x2160
 ```
 
-Join the parts in `out/list.txt` with ffmpeg and add `dot.wav`. `node snap.js sheet.jpg 0 8 0.25` makes a contact sheet of beats 0 to 8.
+`node snap.js sheet.jpg 0 8 0.25` makes a contact sheet of beats 0 to 8. `python sync.py` measures how closely the sounds land on the beats.

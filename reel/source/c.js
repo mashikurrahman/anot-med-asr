@@ -48,7 +48,7 @@ shot('many', 51, 56, WHITE, '', (root, S) => {
   const T = [0, .5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.25, 4.5, 4.75, 5].map(v => Math.round(v * 35) / 35), s = svg(root), I = [], ic = (f) => { const g = sv(s, 'g', { fill: 'none', 'stroke-width': 44, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }); f(g); I.push(g); }, P = (g, d, a = {}) => sv(g, 'path', { d, ...a }), C = (g, x, y, r, a = {}) => sv(g, 'circle', { cx: x, cy: y, r, ...a }), TX = (g, x, y, t, anchor, size, a = {}) => { const e = sv(g, 'text', { x, y, 'text-anchor': anchor, 'font-size': size, stroke: 'none', class: 'fg', ...a }); e.style.cssText = 'font-family:Any;font-weight:900;font-stretch:96%'; e.textContent = t; return e; };
   ic(g => { C(g, 960, 540, 180); P(g, 'M960 742V850a235 235 0 0 0 470 0V470M1430 470C1430 290 1240 290 1240 90V-40M1430 470C1430 290 1620 290 1620 90V-40'); });
   ic(g => { P(g, 'M560 220H1360A130 130 0 0 1 1490 350V730A130 130 0 0 1 1360 860H860L660 1010V860H560A130 130 0 0 1 430 730V350A130 130 0 0 1 560 220Z'); C(g, 690, 540, 90, { class: 'fg', stroke: 'none' }); C(g, 1230, 540, 90, { class: 'fg', stroke: 'none' }); });
-  ic(g => { TX(g, 828, 684, 'R06', 'end', 440); TX(g, 1092, 684, '09', 'start', 440); });
+  ic(g => { TX(g, 842, 662, 'R06', 'end', 370); TX(g, 1078, 662, '09', 'start', 370); });
   ic(g => { C(g, 960, 540, 440); P(g, 'M740 420V450M1180 420V450', { 'stroke-width': 84 }); P(g, 'M700 690C790 850 1130 850 1220 690'); });
   ic(g => { P(g, 'M800 100H1120V380H1400V700H1120V980H800V700H520V380H800Z'); });
   ic(g => { P(g, 'M740 1140V930a220 220 0 0 1 440 0V1140', { class: 'fg' }); });
