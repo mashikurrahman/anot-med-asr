@@ -8,7 +8,7 @@ A 40-second, beat-cut reel with music and no voice. One dot carries the whole fi
 | `anot-health-the-dot-1080p.mp4` | 1920x1080, 60 fps, for LinkedIn, Facebook and the website |
 | `anot-health-the-dot-thumbnail.png` | Thumbnail, 1920x1080 |
 
-The first and last frames are the same blue, so it loops cleanly.
+It opens on the same blue it ends on, so it loops cleanly.
 
 ## Beat map
 
