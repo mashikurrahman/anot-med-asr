@@ -9,7 +9,7 @@ const E = {
 };
 const tw = (q, a, b, e = E.out) => e(seg(q, a, b)), pulse = (q, at, k = 9) => q < at ? 0 : Math.exp(-(q - at) * k);
 const rnd = s => { let x = Math.sin(s * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-const stage = document.getElementById('stage'), dotEl = document.getElementById('dot'), hudL = document.getElementById('hudL'), hudR = document.getElementById('hudR');
+const stage = document.getElementById('stage'), camEl = document.getElementById('cam'), dotEl = document.getElementById('dot'), hudL = document.getElementById('hudL'), hudR = document.getElementById('hudR');
 const css = (el, o) => { for (const k in o) k.startsWith('--') ? el.style.setProperty(k, o[k]) : el.style[k] = typeof o[k] === 'number' && !['opacity', 'zIndex', 'fontWeight', 'lineHeight', 'flex'].includes(k) ? o[k] + 'px' : o[k]; return el; };
 const add = (p, tag, cls, o = {}, html) => { const e = document.createElement(tag); if (cls) e.className = cls; css(e, o); if (html !== undefined) e.innerHTML = html; p.appendChild(e); return e; };
 const NS = 'http://www.w3.org/2000/svg', svg = (p, o = {}) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); css(s, { position: 'absolute', left: 0, top: 0, width: W, height: H, overflow: 'visible', ...o }); p.appendChild(s); return s; };
@@ -35,14 +35,15 @@ const FROM = 0;
 let ready = false, cur = null;
 function init() {
   let p = D(960, 540, 40);
-  for (const s of SHOTS) { s.root = add(stage, 'section', 'shot'); s.root.id = s.id; s.p0 = p; s.root.style.display = 'block'; s.draw = s.build(s.root, s); const e = s.draw(s.b - s.a - 1e-4, s); p = { x: e.x, y: e.y, w: e.w, h: e.h }; s.pe = p; s.root.style.display = 'none'; }
+  SHOTS.forEach((s, i) => { s.cam = s.cam || (i % 2 ? [1.03, 1] : [1, 1.03]); });
+  for (const s of SHOTS) { s.root = add(camEl, 'section', 'shot'); s.root.id = s.id; s.p0 = p; s.root.style.display = 'block'; s.draw = s.build(s.root, s); const e = s.draw(s.b - s.a - 1e-4, s); p = { x: e.x, y: e.y, w: e.w, h: e.h }; s.pe = p; s.root.style.display = 'none'; }
   ready = true;
 }
 function seek(t) {
   const b = t / BEAT; let s = SHOTS.find(s => b >= s.a - 1e-7 && b < s.b - 1e-7) || SHOTS[SHOTS.length - 1];
   if (cur !== s) { if (cur) cur.root.style.display = 'none'; s.root.style.display = 'block'; cur = s; }
-  const q0 = b - s.a, len = s.b - s.a, lead = s.lead === undefined ? .07 : s.lead, q = Math.max(0, q0 + lead * Math.pow(1 - q0 / len, 2)), d = s.draw(q, s), bg = s.bgAt ? s.bgAt(q) : s.bg, on = bg === BLUE; stage.style.background = bg;
-  if (d && !d.c) d.c = on ? WHITE : BLUE; setDot(d);
+  camEl.style.transform = 'none'; const q0 = b - s.a, len = s.b - s.a, lead = s.lead === undefined ? .07 : s.lead, q = Math.max(0, q0 + lead * Math.pow(1 - q0 / len, 2)), d = s.draw(q, s), bg = s.bgAt ? s.bgAt(q) : s.bg, on = bg === BLUE; stage.style.background = bg;
+  if (d && !d.c) d.c = on ? WHITE : BLUE; setDot(d); camEl.style.transform = `scale(${mix(s.cam[0], s.cam[1], clamp(q0 / len))})`;
   const hc = s.hudc || (on ? WHITE : INK); hudL.textContent = s.hud || ''; css(hudL, { color: hc, opacity: s.hud ? 1 : 0, transform: `translateY(${(1 - tw(q, 0, .22, E.out5)) * 30}px)` }); hudR.textContent = s.demo ? 'Demo data · fictional patient' : ''; hudR.style.color = hc;
   return { id: s.id, q, d };
 }

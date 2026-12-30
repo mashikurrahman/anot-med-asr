@@ -6,10 +6,10 @@
 @font-face{font-family:Mono;src:url(node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
 *{box-sizing:border-box;margin:0;padding:0}html,body{width:1920px;height:1080px;overflow:hidden;background:#fff}
 #stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Inter;color:#0B0D12;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;font-feature-settings:"ss03","cv11"}
-.shot{position:absolute;inset:0;overflow:hidden}.l{display:inline-block;transform-origin:50% 80%}.slot{display:inline-block;width:.19em;height:.19em;margin:0 .03em}
+#cam{position:absolute;inset:0;transform-origin:960px 540px}.shot{position:absolute;inset:0;overflow:hidden}.l{display:inline-block;transform-origin:50% 80%}.slot{display:inline-block;width:.19em;height:.19em;margin:0 .03em}
 .wm{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .06em .14em 0;margin:0 -.06em -.14em 0}.w{display:inline-block}
 .any{font-family:Any;font-weight:900;font-stretch:150%}.mont{font-family:Mont;font-weight:800;letter-spacing:-.035em}.inter{font-family:Inter;font-weight:600;letter-spacing:-.025em}.mono{font-family:Mono;font-weight:600}
 sub{font-size:.62em;vertical-align:-.2em;line-height:0}#dot{position:absolute}#hudL{position:absolute;left:64px;bottom:52px;z-index:80;font:700 34px/1 Mont;letter-spacing:-.01em}#hudR{position:absolute;right:64px;bottom:56px;z-index:80;font:500 21px/1 Inter;opacity:.6}
-</style></head><body><div id="stage"><div id="dot"></div><div id="hudL"></div><div id="hudR"></div></div>
+</style></head><body><div id="stage"><div id="cam"><div id="dot"></div></div><div id="hudL"></div><div id="hudR"></div></div>
 <script src="engine.js"></script><script src="logo.js"></script><script src="a.js"></script><script src="b.js"></script><script src="c.js"></script>
 <script>window.ok=document.fonts.ready.then(()=>Promise.all(['900 40px Any','800 40px Mont','700 40px Mont','600 40px Inter','500 40px Inter','600 40px Mono'].map(f=>document.fonts.load(f,'Aabc09.\u0131\u0237\u2082')))).then(()=>{init();seek(0);return SHOTS.map(s=>[s.id,s.a,s.b]);});</script></body></html>

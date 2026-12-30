@@ -45,7 +45,7 @@ shot('wave', 6, 8, WHITE, '', (root, S) => {
     x.clearRect(0, 0, W, H); x.fillStyle = BLUE; const grow = 1 + q * .35;
     for (let i = 0; i <= 32; i++) for (let j = 0; j <= 18; j++) {
       const px = i * G, py = j * G, dx = px - 960, dy = py - 540, r = Math.hypot(dx, dy); let a = 0; for (const h of hits) { const u = q - h; if (u < 0) continue; const f = u * 1500, z = (r - f) / 105; a += Math.exp(-z * z) * Math.exp(-u * 1.1); }
-      const suck = tw(q, 1.56 + r / 5200, 1.72 + r / 5200, E.in), rad = (5.5 + 25 * Math.min(1.15, a)) * grow * tw(q, r / 6000, .1 + r / 6000) * (1 - suck * .7); if (r < 40 || suck >= 1) continue; x.beginPath(); x.arc(960 + dx * (1 - suck), 540 + dy * (1 - suck), rad, 0, 7); x.fill();
+      const suck = tw(q, 1.56 + r / 5200, 1.72 + r / 5200, E.in), rad = (5.5 + 25 * Math.min(1.15, a)) * grow * tw(q, r / 6000, .1 + r / 6000) * (1 - suck * .7); if (r < 40 || suck >= 1) continue; const sp = suck * 1.7, cs = Math.cos(sp) * (1 - suck), sn = Math.sin(sp) * (1 - suck); x.beginPath(); x.arc(960 + dx * cs - dy * sn, 540 + dx * sn + dy * cs, rad, 0, 7); x.fill();
     }
     const r = mix(58, 96, tw(q, 0, 1.5)) * (1 + hits.reduce((a, h) => a + .3 * pulse(q, h, 9), 0)) * (1 + .5 * tw(q, 1.72, 1.9)) * (1 - .85 * tw(q, 1.88, 2, E.in)); const g = track(S.p0, [[.22, D(960, 540, 58), E.out5]], q); return q < .22 ? g : D(960, 540, r);
   };

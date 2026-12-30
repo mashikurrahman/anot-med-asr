@@ -174,8 +174,8 @@ F(at(28, 2, .34), dot(68, 1., .1), .5, -.4, .3); [F(at(28, 2, q), pluck(m, .35, 
 F(at(30, 4, .02, 0), dot(56, 1., .25), .5, 0, .5); F(at(30, 4, 3.3, 0), noise(.5 * B, 2400, 700, .16, 'mid'), .5); F(at(30, 4, 3.8, 0), dot(68), .42, .5, .6)
 n = int(2.52 * B * SR); t = T(n); u = t / t[-1]; sp = .35 + .65 * np.abs(np.sin(2 * np.pi * (3.1 * t + 1.2 * np.sin(2.1 * t)))) ; sp *= np.where(u > .8, 1.5, 1.); x = bp(rng.normal(0, 1, (n, 2)), 2600, 7200) * (sp * np.minimum(1, t / .05) * np.clip((t[-1] - t) / .04, 0, 1))[:, None]; F((34.5) * B, x, .075, 0, .3); F((37.44) * B, dot(68), .55, -.1, .6); F(37.44 * B, heart(.6), .5)
 F(at(38, 2, .1), noise(.3, 400, 2600, .24, 'mid'), .5); n = int(.35 * SR); t = T(n); mt = sum(np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, d in ((1240, .05), (2110, .035), (3370, .025), (640, .06))); F(39 * B, mt, .30, 0, .5); F(39 * B, kick(1.), .8); F(39 * B, click(1., 1500), .9)
-for i in range(11): t0 = (40 + .02 + .1 * i) * B; F(t0, noise(.1 * B * .95, 1800, 4200, .42, 'mid') if i % 2 == 0 else noise(.1 * B * .95, 4200, 1800, .42, 'mid'), .55, .5 if i % 2 else -.5); F(t0, click(1., 2100), .22, .5 if i % 2 else -.5)
-F(41.24 * B, noise(.24 * B, 700, 5200, .3, 'mid'), .7); F(41.58 * B, dot(75), .5, .5, .3); F(41.58 * B, click(1., 1800), .7)
+for i in range(11): t0 = (40 - .08 + .1 * i) * B; F(t0, noise(.1 * B * .95, 1800, 4200, .42, 'mid') if i % 2 == 0 else noise(.1 * B * .95, 4200, 1800, .42, 'mid'), .55, .5 if i % 2 else -.5); F(t0, click(1., 2100), .22, .5 if i % 2 else -.5)
+F(41.18 * B, noise(.24 * B, 700, 5200, .3, 'mid'), .7); F(41.48 * B, dot(75), .5, .5, .3); F(41.48 * B, click(1., 1800), .7)
 F(at(42, 1, .1, .1), dot(56, 1., .2), .5); [F(at(42, 1, .24 + .035 * i, .1), dot(sc[i], 1., .05), .24, (-1) ** i * .15 * (i % 6 + 1), .2) for i in range(10)]
 F(at(43, 1, .3), dot(75), .42, .2, .3); F(at(43, 1, .38), dot(72), .3, -.2, .3); F(at(44, 1, .4), dot(77), .42, .2, .3); F(at(45, 1, .4), dot(80), .42, .2, .3); F(at(45, 1, .36), dot(75), .3, -.2, .3); [F(b * B, noise(.2, 2400, 900, .28, 'mid'), .5) for b in (44, 45)]
 x = np.zeros((int(1. * B * SR), 2)); [x.__setitem__((slice(i0, i0 + 700), slice(None)), x[i0:i0 + 700] + (np.sin(2 * np.pi * hz(rng.choice([80, 84, 87, 91, 92, 96])) * T(700)) * np.exp(-T(700) / .004))[:, None] * np.array([1 - p, p]) * .5) for i0, p in ((int(rng.random() * (len(x) - 800)), rng.random()) for _ in range(150))]; F(46 * B, x * np.linspace(.4, 1, len(x))[:, None], .22, 0, .5); F(47 * B, dot(56, 1., .2), .6, .1, .3); F(47 * B, noise(.7 * B, 6000, 900, .2, 'down'), .5)
@@ -198,7 +198,7 @@ VB = float(os.environ.get('VOX', 1)); mixd = drums * .92 + bass * .98 + music * 
 end = int((62.12) * B * SR); mixd = hp(mixd, 26)
 def glue(x, thr=-17, ratio=2.2):
     e = np.sqrt(np.maximum(1e-9, sosfiltfilt(butter(1, 9 / (SR / 2), output='sos'), (x ** 2).mean(1)))); l = 20 * np.log10(np.maximum(e, 1e-5)); return x * (10 ** (-np.maximum(0, l - thr) * (1 - 1 / ratio) / 20))[:, None]
-x = glue(mixd); D = int(round(BEATS * B * SR)); x = x[:D]; f = int(.35 * SR); x[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
+x = glue(mixd); SG = [(0, -3), (4, -4), (7.8, -1.5), (7.95, 0), (29.95, 0), (30.1, -4.5), (36, -4.5), (39.6, -2), (39.95, 0), (40, .8), (55.9, .8), (56, 0), (68, 0)]; x = x * db(np.interp(np.arange(len(x)) / SR / B, *zip(*SG)))[:, None]; D = int(round(BEATS * B * SR)); x = x[:D]; f = int(.35 * SR); x[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
 def limit(x, ceil=db(-1.4), look=.004, rel=.07, M=16):
     n = len(x) // M * M; p = np.abs(resample_poly(x, 4, 1, axis=0)).max(1)[:n * 4].reshape(-1, 4 * M).max(1); g = np.minimum(1, ceil / np.maximum(p, 1e-9)); k = max(2, int(look * SR / M)); g = np.lib.stride_tricks.sliding_window_view(np.pad(g, (k, k), constant_values=1), 2 * k + 1).min(1); a = np.exp(-M / (rel * SR)); y = np.empty_like(g); s = 1.
     for q, v in enumerate(g): s = v if v < s else v + (s - v) * a; y[q] = s
