@@ -1,0 +1,3 @@
+// single full-size frames: node frame.js out_dir beat beat ...
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
+(async () => { const [o, ...q] = process.argv.slice(2); fs.mkdirSync(o, { recursive: true }); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', e => console.log(e.message)); await p.goto('file://' + path.join(__dirname, 'index.html')); await p.evaluate(() => window.ok); for (const x of q) { await p.evaluate(x => seek(x * BEAT), +x); await p.screenshot({ path: `${o}/${x}.png` }); } await b.close(); })();
