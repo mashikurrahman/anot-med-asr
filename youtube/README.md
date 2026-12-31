@@ -7,6 +7,12 @@
 
 Videos: H.264, 30 fps, AAC 48 kHz, -14 LUFS. Stored with Git LFS. All patients shown are fictional.
 
+## How to say the name
+
+Anot is said **AN-oht**, অ্যানোট: the second half rhymes with "note", and it runs straight into "Health". On 31 December 2026 every spoken "Anot" in these videos (and in the wide brand film) was corrected from the old "ANN-ot". The picture, music and all other words are unchanged.
+
+The corrected lines are in `name-fix/takes/` (Kokoro voice `af_heart`), with the scripts that placed them. For new Kokoro lines use the phonemes `ˈænoʊt` (or `ˈænˌoʊt`), never `ˈænɑt`.
+
 ## Walkthrough chapters (paste into the YouTube description)
 
 ```

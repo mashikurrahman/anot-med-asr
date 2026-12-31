@@ -7,7 +7,7 @@ from kokoro_onnx import Kokoro
 
 lines, vo, out = sys.argv[1:4]
 k = Kokoro(vo + "/kokoro-q8.onnx", vo + "/voices.npz")
-ANOT = "ˈænɑt"  # ANN-ot, the pronunciation the client chose
+ANOT = "ˈænoʊt"  # AN-oht, অ্যানোট: rhymes with "note". Not ˈænɑt ("ANN-ot"), which was wrong
 dur = {}
 for sid, text in json.load(open(lines)).items():
     if "@ANOT" in text:

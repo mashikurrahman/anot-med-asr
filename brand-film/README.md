@@ -51,6 +51,10 @@ The patient, the doctor and the visit in this film are fictional.
 | 1:00 | The team behind you: scribing, coding, billing. |
 | 1:05 | "We handle the data. You handle the care." The tube becomes the heartbeat in the logo. |
 
+## How to say the name
+
+The wide film says Anot as **AN-oht** (অ্যানোট, rhymes with "note"). The vertical film still has the earlier "ANN-ot" and has been left as it was.
+
 ## The vertical film
 
 It is not a crop. Every scene is laid out and rendered again for a tall screen, with the same soundtrack.
