@@ -1,0 +1,3 @@
+// full-size stills: node big.js <dir> [v] -- beat ...
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
+(async () => { const i = process.argv.indexOf('--'), [o, v] = process.argv.slice(2, i); fs.mkdirSync(o, { recursive: true }); const S = v ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, b = await chromium.launch(), p = await b.newPage({ viewport: S }); p.on('pageerror', e => console.log(e.message)); await p.goto('file://' + path.join(__dirname, 'index.html') + (v ? '?v' : '')); await p.evaluate(() => window.ok); for (const x of process.argv.slice(i + 1)) { await p.evaluate(x => seek(x * BEAT), +x); await p.screenshot({ path: `${o}/${x}.png` }); } await b.close(); })();

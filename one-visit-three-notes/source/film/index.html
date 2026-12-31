@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><title>One visit, three notes</title><style>
+@font-face{font-family:Mont;src:url(node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:Inter;src:url(node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2);font-weight:100 900}
+@font-face{font-family:Arch;src:url(node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:News;src:url(node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2);font-weight:200 800;font-style:italic}
+@font-face{font-family:Slab;src:url(node_modules/@fontsource-variable/roboto-slab/files/roboto-slab-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow:hidden;background:#fff}
+#stage{position:relative;overflow:hidden;font-family:Inter;color:#0B0D12;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.sc{position:absolute;inset:0;overflow:hidden}.t{position:absolute;white-space:pre;line-height:1}.w{display:inline-block;transform-origin:50% 100%}.m{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .08em .2em;margin:-.04em -.08em -.2em}
+.mont{font-family:Mont;font-weight:800;letter-spacing:-.045em}.arch{font-family:Arch;font-weight:800;font-stretch:66%;letter-spacing:-.012em;word-spacing:.07em}.news{font-family:News;font-style:italic;font-weight:420;letter-spacing:-.018em}.slab{font-family:Slab;font-weight:800;letter-spacing:-.03em}.inter{font-family:Inter;font-weight:600;letter-spacing:-.015em}
+#hudL{position:absolute;z-index:80}#hudR{position:absolute;z-index:80;font:500 21px/1 Inter;opacity:.62}
+</style></head><body><div id="stage"></div>
+<script src="data.js"></script><script src="logo.js"></script><script src="engine.js"></script><script src="s1.js"></script><script src="s2.js"></script><script src="s3.js"></script>
+<script>window.ok=document.fonts.ready.then(()=>Promise.all(['800 40px Mont','900 40px Mont','600 40px Inter','500 40px Inter','800 40px Arch','italic 420 40px News','800 40px Slab','500 40px Slab'].map(f=>document.fonts.load(f,'Aabc09.')))).then(()=>{init();seek(0);return SC.map(s=>[s.id,s.a,s.b]);});</script></body></html>
