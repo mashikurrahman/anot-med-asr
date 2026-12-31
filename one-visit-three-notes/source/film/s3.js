@@ -94,8 +94,8 @@ scene('sign', 67.45, 72.5, WHITE, root => {
   return b => {
     h1.go(b, [wb('r1', 0) - .3, wb('r1', 1) - .25], 69.7, .1, .5); h2.go(b, [wb('r2', 0) - .3, wb('r2', 1) - .2], 1e9, .1, .5); const pan = tw(b, 69.45, 70.35, E.io5);
     cards.forEach((c, i) => { const v = E.io(seg(b, 68.1 + i * .12, 69.45 + i * .1)), out = tw(b, 71.85 + i * .07, 72.4 + i * .07, E.in5); tf(c.hl, 0, mix(-100, HB, v)); vis(c.hl, v > 0 && v < 1); const p = E.sine(seg(b, 70.4 + i * .12, 71.4 + i * .14)); at(c.l, { d: part(c.pts, 0, c.pts.L * p) || 'M0 -999' });
-      const f0 = PG.foot, ft = V ? mix(f0, FT, pan) : FT, bh = V ? mix(HB, 140, pan) : HB; if (V) tf(c.b, 0, -[157, 67, 80][i] * pan); if (V) { css(c, { top: 0, height: hd + bh + ft }); css(c.foot, { top: hd + bh, height: ft }); c.body.style.height = bh + 'px'; }
-      tf(c, 0, (V ? PG.y(0) + i * (hd + bh + ft + 14) - pan * 20 : -pan * 300) + out * H * 1.1 - pulse(b, 71.5 + i * .14, 6) * 9 * (b < 71.9 ? 1 : 0), 1, out * (i - 1) * 7); });
+      const f0 = PG.foot, ft = V ? mix(f0, FT, pan) : FT, bh = V ? mix(HB, 140, pan) : HB; tf(c.b, 0, L([16, 51, 80], [-149, -59, -72])[i] * pan); if (V) c.body.style.clipPath = `inset(${[12, 8, 8][i] * pan}px 0 0 0)`; if (V) { css(c, { top: 0, height: hd + bh + ft }); css(c.foot, { top: hd + bh, height: ft }); c.body.style.height = bh + 'px'; }
+      tf(c, 0, (V ? PG.y(0) + i * (hd + bh + ft + 14) - pan * 20 : -pan * 300) + out * H * 1.1 - pulse(b, 71.5 + i * .14, 6) * L(5, 9) * (b < 71.9 ? 1 : 0), 1, out * (i - 1) * 7); });
     const yr = PG.y(0) + hd, rx = mix(-40, W + 60, E.in(seg(b, 67.98, 68.5))); at(run, { d: `M${P(rx)} ${yr}L${W + 80} ${yr}` }); vis(run, b > 67.9 && rx < W + 20);
     edge.style.opacity = V ? 0 : seg(b, 69.5, 69.9);
     const o = tw(b, 71.8, 72.3, E.in5); band.style.transform = `translateY(${-o * 500}px)`;
