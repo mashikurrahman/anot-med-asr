@@ -27,8 +27,22 @@ const camTo = (el, k, sh = 0, r = 0, far = FAR, near = NEAR, foc = [0, FOC]) => 
 const CYC = [['harold', 4, 8, .5], ['mia', 10, 14, .5], ['jo', 16, 19, .45], ['sam', 20, 20.86, .3], ['edith', 21, 21.86, .3], ['leo', 22, 22.86, .3], ['kai', 23, 23.9, .3], ['ana', 24.4, 99, 2.9]];
 const CALL = [[2, 2.95, 4], [8.5, 9.45, 10], [14.5, 15.45, 16], [19.4, 99, 20]];
 const shakeAt = (b, t, a) => { const u = b - t; return u > 0 && u < 1.6 ? a * Math.exp(-u * 6) * Math.sin(u * 46) : 0; };
+// the rhythm track: every patient who has been through leaves a row behind, and the row keeps playing. Same numbers as the sound.
+// [label, first heard, hits inside the bar]
+const ROWS = [['cane', 10, HITS.harold], ['hic!', 10.1, HITS.mia], ['squeak', 16, HITS.jo], ['ahem', 20, [.35]], ['click', 21, HITS.edith], ['shake', 22, HITS.leo], ['boom', 23, [3]]];
+const mkTrack = p => {
+  const X = L(96, 150), LW = L(252, 250), ST = L(30, 38), MAXR = L(7, 3), box = add(p, 'div', 'a', { inset: 0 }), ph = add(box, 'div', 'a', { left: 0, top: 0, width: ST, height: 100, background: TINT, borderRadius: 14, transformOrigin: '0 0' });
+  const rows = ROWS.map(([t, t0, hits]) => { const lab = add(box, 'div', 't mont', { left: X, top: 0, fontSize: 66, lineHeight: 1, color: INK, transformOrigin: '0 50%', whiteSpace: 'nowrap' }, t), dots = Array.from({ length: 16 }, (_, i) => add(box, 'div', 'a', { left: X + LW + (i + .5) * ST - 4, top: -4, width: 8, height: 8, borderRadius: '50%', background: EDGE })), pills = hits.map(h => add(box, 'div', 'a', { left: X + LW + (Math.round(h * 4 - .1) + .5) * ST - ST * .37, top: 0, width: ST * .74, height: 10, borderRadius: 40, background: BLUE })); return { t0, hits, lab, dots, pills }; });
+  return b => {
+    const on = (b >= 10 && b < 14.7) || (b >= 16 && b < 19.7) || (b >= 20 && b < 24.5); vis(box, on); if (!on) return; const off = E.in(seg(b, 23.95, 24.3)), ins = rows.map(r => E.out(seg(b, r.t0, r.t0 + .3))), n = ins.reduce((a, v) => a + v, 0), sc = Math.max(0, n - MAXR), m = Math.min(n, MAXR), cy = L(500, b < 19.9 ? 292 : 234), pt = L(150 - 11.6 * (m - 2), b < 19.9 ? 96 - 12 * (m - 2) : 55), fs = Math.min(60, pt * L(.56, .74)), top = cy - (m - 1) / 2 * pt, step = Math.floor((b % 4) * 4 + 1e-6);
+    css(ph, { width: ST, height: m * pt, opacity: 1 - off }); ph.style.transform = `translate(${X + LW + step * ST}px,${top - pt / 2}px)`;
+    rows.forEach((r, i) => { const a = ins[i] * (1 - seg(sc, i, i + .35)) * (1 - off), y = top + (i - sc) * pt, show = a > .01; [r.lab, ...r.dots, ...r.pills].forEach(e => vis(e, show)); if (!show) return; r.lab.style.opacity = a; r.lab.style.transform = `translate(${-40 * (1 - ins[i])}px,${y - 33}px) scale(${fs / 66})`; r.dots.forEach(e => { e.style.opacity = a; e.style.transform = `translate(0,${y}px)`; });
+      r.pills.forEach((e, j) => { const h = r.hits[j], d = ((b - h) % 4 + 4) % 4, live = b - d >= r.t0 - .15, pop = live ? Math.exp(-d * 5) : 0, h0 = Math.max(ST * .74, pt * .28), hh = (h0 + (pt * .86 - h0) * pop) * (1 - off); css(e, { height: hh, opacity: a }); e.style.background = live ? `color-mix(in srgb, ${BLUE} ${Math.round(100 * clamp(pop * 1.5))}%, ${MID})` : MID; e.style.transform = `translate(0,${y - hh / 2}px)`; }); });
+  };
+};
 scene('day', 0, 33.9, WHITE, root => {
   add(root, 'div', 'a', { left: 0, top: FAR.y, width: W, height: H - FAR.y, background: FL, zIndex: 0 }).id = 'flr'; const flr = root.lastChild, flo = add(root, 'div', 'a', { left: 0, top: 0, width: W, height: 4, background: EDGE });
+  const track = mkTrack(root);
   const cap = rise(root, L('Every\nclinic day\nhas a beat.', 'Every clinic day\nhas a beat.'), 'mont', { left: L(96, 0), width: L('auto', W), textAlign: L('left', 'center'), top: L(344, 178), fontSize: L(128, 100), lineHeight: 1.02, color: INK });
   const cap2 = rise(root, L('In here,\ntake your\ntime.', 'In here,\ntake your time.'), 'mont', { left: L(96, 0), width: L('auto', W), textAlign: L('left', 'center'), top: L(344, 178), fontSize: L(128, 100), lineHeight: 1.02, color: INK });
   [cap, cap2].forEach(e => e.style.zIndex = 5); const wd = add(root, 'div', 'a', { left: 0, top: 0, width: 0, height: 0, transformOrigin: '0 0' }), dr = mkDoor(wd, CYC.map(c => c[0])), ds = svg(wd, { left: 0, top: 0, width: 1, height: 1 }); at(ds, { viewBox: '0 0 1 1' }); const doc = CH.doc(ds); const ts = svg(wd, { left: 0, top: 0, width: 1, height: 1 }); at(ts, { viewBox: '0 0 1 1' });
@@ -39,12 +53,13 @@ scene('day', 0, 33.9, WHITE, root => {
   return b => {
     let c = CYC[0], ang = 0, step = 0; for (const x of CYC) if (b >= x[1] - (x === CYC[0] ? 99 : .6)) c = x; const prev = CYC[CYC.indexOf(c) - 1]; if (prev && b < prev[2]) c = prev;
     const u = seg(b, c[1], c[1] + c[3]), slow = c[0] === 'ana', full = slow ? 98 : L(95, 104); ang = full * (slow ? E.sine(u) : E.back(u) * .97 + .03 * u); step = slow ? E.io(seg(b, 26.2, 27.8)) : E.back(seg(b, c[1] + c[3] * .55, c[1] + c[3] * 1.3)); const cl = seg(b, c[2] - .2, c[2]); ang *= 1 - E.in(cl); step *= 1 - E.out(seg(b, c[2] - .34, c[2] - .1));
-    const q = slow ? b - 24 : b - Math.ceil(c[1] / 4 - 1e-6) * 4 + (c[0] === 'mia' ? 2 : 0); dr.plate(c[0]); dr.set(Math.max(0, ang), c[0], ['sam', 'edith', 'leo', 'kai'].includes(c[0]) ? { sam: 1, edith: 0, leo: 0, kai: 0 }[c[0]] + b - c[1] : q, Math.max(0, step), slow ? { heart: 0, quiet: true, nohand: true } : undefined);
+    const q = slow ? b - 24 : b - Math.ceil(c[1] / 4 - 1e-6) * 4 + (c[0] === 'mia' ? 2 : 0); dr.plate(c[0]); dr.set(Math.max(0, ang), c[0], ['sam', 'edith', 'leo', 'kai'].includes(c[0]) ? { sam: .65, edith: 0, leo: 0, kai: 0 }[c[0]] + b - c[1] : q, Math.max(0, step), slow ? { heart: 0, quiet: true, nohand: true } : undefined);
     // camera
     let k = 0; for (const [a, , z] of CALL) k = Math.max(k, E.out5(seg(b, a - .25, a + .25)) * (1 - E.io5(seg(b, z - .1, z + .55)))); const fast = b >= 20 && b < 24 ? 1 : 0;
     let sh = 0; for (const x of CYC) sh += shakeAt(b, x[2], 15); sh += shakeAt(b, 0, 11) + shakeAt(b, .5, 11); const rot = fast ? [-1.6, 1.6, -1.6, 1.6][Math.floor(b) - 20] * E.out(seg(b % 1, 0, .25)) * (1 - E.in(seg(b, 23.7, 24))) : 0, fz = fast ? .10 * E.out(seg(b, 20, 24)) : 0;
     const zoom = E.io(seg(b, 28.15, 30.6)), ZZ = { z: 9.5, x: W / 2, y: H / 2 }; let z;
     if (zoom > 0) z = camTo(wd, zoom, 0, 0, { ...FAR, x: FAR.x + L(60, 92), z: FAR.z * 1.035 }, ZZ, [0, -392 * 1.08]); else { const di0 = E.io(seg(b, 25.6, 28)), d = 1 + .035 * E.sine(seg(b, 24.4, 28.15)) + .02 * (slow ? 0 : Math.sin(Math.PI * seg(b, c[1], c[2]))); z = camTo(wd, k, sh, rot, { ...FAR, x: FAR.x + L(60, 92) * di0, z: FAR.z * d * (1 + fz) }); }
+    track(b);
     // floor moves with the camera
     const fy = wd._y; css(flr, { top: fy, height: Math.max(0, H - fy) + 400 }); css(flo, { top: fy - 2 });
     // words on the door
@@ -53,11 +68,11 @@ scene('day', 0, 33.9, WHITE, root => {
     kw[0].go(b < 1.4 ? (b + .02) * .8 : -1); kw[1].go(b >= .48 && b < 1.9 ? (b - .48) * .8 : -1); kt(-10, -760, b < .5 ? b + .02 : b < 1.4 ? b - .5 : -1, 210, 300);
     // the slam
     let su = 9; for (const x of CYC) if (b >= x[2]) su = b - x[2]; st.forEach((e, i) => { const sd = i < 4 ? -1 : 1, y = [-1180, -860, -420, -120][i % 4], kx = seg(su, 0, .4), x0 = sd * (DW / 2 + 60 + 20 * E.out(kx)), x1 = sd * (DW / 2 + 60 + 90 * E.out(seg(kx, 0, .7))); vis(e, kx > 0 && kx < 1); e.setAttribute('d', `M${P(x0)} ${P(y - Math.sign(600 + y) * -10 * 0)}L${P(x1)} ${P(y + (y + 640) * .07)}`); });
-    cap.go(b, [4.5, 5.05, 5.3, 5.95, 6.3, 6.5], 7.5, .1, .6); cap2.go(b, [25.5, 26.05, 26.5, 27, 27.4], 28.3, .1, .8);
+    cap.go(b, [4.5, 5.1, 5.95, 6.35, 6.65, 6.95], 7.62, .1, .5); cap2.go(b, [25, 25.75, 26.5, 27, 27.5], 28.35, .1, .7);
     // the doctor leans in
     const di = E.out(seg(b, 26.7, 28.1)); vis(ds, di > 0 && b < 31); if (di > 0) { doc(b, { x: 262 + 6 * Math.sin(b * .8), y: -402, tilt: 9 }); ds.style.transform = `translate(${mix(-1200, -404, di)}px,40px) scale(1.06)`; }
     // the second, tiny heartbeat
     const hs = E.back2(seg(b, 29.4, 29.9)), since1 = b - Math.floor(b), mor = E.io(seg(b, 33, 33.7)), R = L(96, 104) * (1 + .15 * Math.exp(-since1 * 6) * (1 - mor)) * Math.max(0, hs); vis(bhp, hs > 0); if (hs > 0) bhp.setAttribute('d', 'M' + hpts.map((p, i) => { const a = Math.atan2(p[1] + 8, p[0]), hx = p[0] / 74 * R * 1.05, hy = (p[1] + 6) / 74 * R * 1.05; return `${P(W / 2 + mix(hx, Math.cos(a) * R, mor))} ${P(H / 2 + mix(hy, Math.sin(a) * R, mor))}`; }).join('L') + 'Z');
-    const a1 = tw(b, 30.1, 30.7), a2 = tw(b, 32.9, 33.3, E.in); q1.style.opacity = a1 * (1 - a2); tf(q1, 0, 40 * (1 - a1) - 30 * a2); q2.go(b, [31.35, 31.7, 31.95], 32.9, .1, .7);
+    const a1 = tw(b, 29.9, 30.4), a2 = tw(b, 33, 33.4, E.in); q1.style.opacity = a1 * (1 - a2); tf(q1, 0, 40 * (1 - a1) - 30 * a2); q2.go(b, [31.15, 31.95, 32.25], 33.05, .1, .6);
   };
 }, { hud: b => (1 - E.io(seg(b, 28.4, 29.2))) * (1 - Math.max(...CALL.map(([a, , z]) => E.out5(seg(b, a - .25, a + .05)) * (1 - E.io(seg(b, z + .1, z + .4)))))) });
