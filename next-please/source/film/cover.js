@@ -1,0 +1,7 @@
+// cover art from the film itself: node cover.js <out.png> [v]
+const { chromium } = require('playwright'), path = require('path');
+(async () => { const [out, f] = process.argv.slice(2), v = f === 'v', W = v ? 1080 : 1920, H = v ? 1920 : 1080, br = await chromium.launch({ args: ['--allow-file-access-from-files'] }), pg = await br.newPage({ viewport: { width: W, height: H } }); await pg.goto('file://' + path.join(__dirname, 'index.html') + (v ? '?v' : '')); await pg.evaluate(() => window.ok);
+  await pg.evaluate(([W, H, v]) => { for (const e of [document.documentElement, document.body]) { e.style.width = W + 'px'; e.style.height = H + 'px'; } stage.style.transform = 'none'; seek(10.56 / 2);
+    const tr = [...stage.querySelectorAll('div')].filter(e => e.textContent === 'cane' && e.className === 't mont')[0].parentNode; tr.style.visibility = 'hidden'; tr.querySelectorAll('*').forEach(e => e.style.visibility = 'hidden');
+    const t = document.createElement('div'); t.className = 't mont'; Object.assign(t.style, { position: 'absolute', left: (v ? 0 : 96) + 'px', width: v ? W + 'px' : 'auto', textAlign: v ? 'center' : 'left', top: (v ? 176 : 330) + 'px', fontSize: (v ? 138 : 196) + 'px', lineHeight: v ? 1 : 1.0, color: '#006DFD', whiteSpace: 'pre', zIndex: 99, letterSpacing: '-.045em' }); t.textContent = v ? 'Next, please.' : 'Next,\nplease.'; stage.appendChild(t); }, [W, H, v]);
+  await pg.screenshot({ path: out }); await br.close(); })();

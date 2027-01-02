@@ -14,7 +14,7 @@ const neck = (p, y, f, w = 62) => R_(p, -w / 2, y, w, 110, 20, f);
 // a small word that pops beside a hit
 const word = (p, s, x, y, size, c = BLUE, r = -8) => { const t = sv(p, 'text', { 'font-family': 'Mont', 'font-weight': 800, 'font-size': size, 'letter-spacing': '-.04em', fill: c, 'text-anchor': 'middle' }); t.textContent = s; t.go = u => { const k = u < 0 ? 0 : E.back2(seg(u, 0, .16)) * (1 - E.in(seg(u, .55, .75))); vis(t, k > .01); t.setAttribute('transform', `translate(${x} ${P(y - 26 * E.out(seg(u, 0, .7)))}) rotate(${r}) scale(${Math.max(.001, k).toFixed(3)})`); }; return t; };
 const ticks = (p, c, n, a0, a1, w = 11) => { const l = Array.from({ length: n }, () => S_(p, '', c, w)); return (x, y, u, r0 = 30, r1 = 84) => l.forEach((e, i) => { const k = seg(u, 0, .42), a = mix(a0, a1, n > 1 ? i / (n - 1) : .5) * Math.PI / 180, p0 = mix(r0, r1, E.out(seg(k, .15, 1))), p1 = mix(r0, r1, E.out(seg(k, 0, .8))); vis(e, u >= 0 && k < 1 && p1 - p0 > 1); e.setAttribute('d', `M${P(x + Math.cos(a) * p0)} ${P(y + Math.sin(a) * p0)}L${P(x + Math.cos(a) * p1)} ${P(y + Math.sin(a) * p1)}`); }); };
-const dip = (u, k = 7) => u < 0 ? 0 : Math.exp(-u * k), hop = (s, n, w = .5) => { const x = clamp(s / w); return s < w ? Math.sin(Math.PI * x) : 0; };
+const dip = (u, k = 7) => u < 0 ? 0 : Math.exp(-u * k) * Math.min(1, u / .07), hop = (s, n, w = .5) => { const x = clamp(s / w); return s < w ? Math.sin(Math.PI * x) : 0; };
 const CH = {
   // 1. Harold: flat cap, long coat, a cane that keeps the time
   harold(p) {

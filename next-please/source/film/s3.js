@@ -22,10 +22,10 @@ scene('logo', 55.95, 64.01, WHITE, root => {
   const ms = svg(root, { left: 0, top: 0, width: 1, height: 1 }); at(ms, { viewBox: '0 0 1 1' }); const mia = CH.mia(ms);
   return b => {
     const oa = E.io(seg(b, 55.98, 56.75)); vis(pv, oa < 1); sl.style.transform = `rotateY(${-112 * oa}deg)`;
-    lg.p.forEach((e, i) => { const T = [56.25, 56.6, 56.45, 56.8, 56.35][i], u = E[i === 4 ? 'out5' : 'back2'](seg(b, T, T + .5)); e.style.transformBox = 'fill-box'; e.style.transformOrigin = '50% 50%'; e.style.transform = i === 3 ? `scaleX(${u})` : i === 4 ? `translateY(${(1 - u) * 200}px)` : `scale(${u})`; vis(e, u > 0); });
+    lg.p.forEach((e, i) => { const T = [56.25, 56.6, 56.45, 56.8, 56.35][i], u = E[i >= 3 ? 'out5' : 'back2'](seg(b, T, T + .5)); e.style.transformBox = 'fill-box'; e.style.transformOrigin = '50% 50%'; e.style.transform = i === 3 ? 'none' : i === 4 ? `translateY(${(1 - u) * 200}px)` : `scale(${u})`; if (i === 3) e.style.clipPath = u < 1 ? `inset(-20% ${50 * (1 - u)}% -20% ${50 * (1 - u)}%)` : 'none'; vis(e, u > 0); });
     const c = E.back2(seg(b, 58.6, 59.05)), tap = pulse(b, 60.5, 5); tf(cta, 0, 0, Math.max(.001, c) * (1 - .05 * tap)); vis(cta, c > 0); url.go(b, 59.5, 1e9, .1, .6);
     // one last hiccup
     const up = E.back(seg(b, 61, 61.4)); vis(ms, up > 0); const mz = L(.66, .66), mx = L(300, 272), my = mix(H + 900, H + L(170, 150), Math.max(0, up)); ms.style.transform = `translate(${mx}px,${my}px) scale(${mz})`; if (up > 0) mia(b - 61, { s: b - 61.5 });
-    const j = hop(b - 61.5, 0, .44); box.style.transform = `translate(0,${-34 * j}px) scale(${1 + .012 * seg(b, 56.5, 64) + .010 * (b > 57 && b < 61 ? Math.exp(-(b - Math.floor(b)) * 7) : 0) + .014 * (pulse(b, 62.5, 8) + pulse(b, 63, 7))})`;
+    const j = hop(b - 61.5, 0, .44); box.style.transform = `translate(0,${-34 * j}px) scale(${1 + .012 * seg(b, 56.5, 64) + .010 * (b > 57 && b < 61 ? Math.exp(-(b - Math.floor(b)) * 7) * Math.min(1, (b - Math.floor(b)) / .08) : 0) + .014 * (pulse(b, 62.5, 8) + pulse(b, 63, 7))})`;
   };
 }, { z: 2 });

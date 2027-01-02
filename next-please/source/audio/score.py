@@ -183,6 +183,8 @@ f_=lambda x:20*np.log10(np.sqrt((bp(x,300,5000)**2).mean())+1e-9); ex=np.zeros(l
 for a_,b_,n_ in spans:
     i0,i1=int(a_*SR),int(b_*SR); m_=f_((stem['vo']+stem['talk'])[i0:i1])-f_((stem['mus']+stem['kit']+stem['fx']+stem['loop'])[i0:i1]); d_=min(9,max(0,7.3-m_))*1.1; A,Rl=int(.06*SR),int(.26*SR); e_=np.zeros(len(ex)); e_[i0:i1]=d_; e_[i0:i0+A]=np.linspace(0,d_,A); e_[i1:i1+Rl]=d_*(.5+.5*np.cos(np.linspace(0,np.pi,Rl))); ex=np.maximum(ex,e_); print(n_.ljust(18),'voice above bed %.1f dB, extra duck %.1f'%(m_,d_))
 for q in('mus','kit','fx','loop'): stem[q]=stem[q]*(10**(-ex/20))[:,None]
+air=np.interp(t,[0,24.12,24.36,24.44,24.5,39.74,39.84,39.975,39.995,64],[1,1,.16,.16,1,1,.03,.03,1,1])[:,None]   # two breaths: after the big slam, and just before the tap
+for q in('mus','kit','fx','loop'): stem[q]=stem[q]*air
 mix=hp(sum(stem.values())[:NN],28); mix=mix+.38*hp(mix,3200,1); fade=np.ones(NN); q=int(.25*SR); fade[-q:]=np.cos(np.linspace(0,np.pi/2,q)); mix*=fade[:,None]; mix[:48]*=np.linspace(0,1,48)[:,None]
 def limit(x,ceil):
     from scipy.ndimage import maximum_filter1d

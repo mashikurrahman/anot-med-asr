@@ -1,0 +1,13 @@
+{
+  "name": "next-please",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/montserrat": "^6.0.2"
+  },
+  "private": true
+}
