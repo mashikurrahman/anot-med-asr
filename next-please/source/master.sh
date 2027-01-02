@@ -4,4 +4,4 @@ IN="-v error -y -f concat -i $R/list.txt -i $A -map 0:v -map 1:a -frames:v 1920"
 if [ "$3" = wide ]; then
   ffmpeg $IN -vf "$P" -c:v libx264 -preset medium -crf 15 -threads 3 $C $O/$N-4k.mp4 &
   ffmpeg $IN -vf "$P,scale=1920:1080:flags=lanczos+accurate_rnd+full_chroma_int" -c:v libx264 -preset medium -crf 13 -threads 2 $C $O/$N-1080p.mp4 & wait
-else ffmpeg $IN -vf "$P" -c:v libx264 -preset medium -crf 13 $C $O/$N-vertical.mp4; fi
+else ffmpeg $IN -vf "$P" -c:v libx264 -preset medium -crf 13 -threads 4 $C $O/$N-vertical.mp4; fi
