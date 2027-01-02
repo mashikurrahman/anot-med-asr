@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Next, please.</title><style>
+@font-face{font-family:Mont;src:url(node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2);font-weight:100 900}
+@font-face{font-family:Inter;src:url(node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}html,body{overflow:hidden;background:#fff}
+#stage{position:relative;overflow:hidden;font-family:Inter;color:#0B0D12;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.sc{position:absolute;inset:0;overflow:hidden}.t{position:absolute;white-space:pre;line-height:1}.w{display:inline-block;transform-origin:50% 100%}.m{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .08em .2em;margin:-.04em -.08em -.2em}
+.mont{font-family:Mont;font-weight:800;letter-spacing:-.045em}.inter{font-family:Inter;font-weight:600;letter-spacing:-.015em}.a{position:absolute}
+</style></head><body><div id="stage"></div>
+<script src="data.js"></script><script src="logo.js"></script><script src="engine.js"></script><script src="chars.js"></script><script src="s1.js"></script><script src="s2.js"></script><script src="s3.js"></script>
+<script>window.ok=document.fonts.ready.then(()=>Promise.all(['800 40px Mont','900 40px Mont','600 40px Inter','500 40px Inter','700 40px Inter'].map(f=>document.fonts.load(f,'Aabc09.')))).then(()=>{init();seek(0);return SC.map(s=>[s.id,s.a,s.b]);});</script></body></html>
